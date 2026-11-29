@@ -75,10 +75,14 @@ mod tests {
     }
 
     fn fixture_root() -> std::path::PathBuf {
+        // Unique per call: these tests run in parallel and both used to share
+        // the PID-derived directory, so one test could delete the other's fixture.
+        static SEQ: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let seq = SEQ.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let root = std::env::current_dir()
             .expect("cwd")
             .join("target")
-            .join(format!("ado5_sysfs_{}", std::process::id()));
+            .join(format!("ado5_sysfs_{}_{seq}", std::process::id()));
         let net = root.join("sys/class/net");
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(net.join("wlan0/wireless")).expect("wlan0 wireless marker");

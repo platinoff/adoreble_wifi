@@ -19,7 +19,7 @@ use axum::{
     Json, Router,
     body::Body,
     extract::{Request, State},
-    http::{HeaderValue, StatusCode},
+    http::{HeaderValue, StatusCode, header},
     middleware,
     response::{
         Html, IntoResponse, Response,
@@ -455,8 +455,30 @@ async fn hotspot_stop(State(state): State<AppState>) -> Response {
 }
 
 /// The single-page ADO UI (served at `/ui`).
-async fn ui_page() -> Html<&'static str> {
-    Html(include_str!("../ui/static/index.html"))
+///
+/// The page keeps its API token in localStorage, so it must never be cached and
+/// must carry defense-in-depth headers. The current shell uses inline JS/CSS;
+/// until those are externalized the CSP allows `'unsafe-inline'` explicitly.
+async fn ui_page() -> Response {
+    let mut resp = Html(include_str!("../ui/static/index.html")).into_response();
+    let headers = resp.headers_mut();
+    headers.insert(
+        header::CACHE_CONTROL,
+        HeaderValue::from_static("no-store, max-age=0"),
+    );
+    headers.insert(
+        header::X_CONTENT_TYPE_OPTIONS,
+        HeaderValue::from_static("nosniff"),
+    );
+    headers.insert(
+        header::HeaderName::from_static("content-security-policy"),
+        HeaderValue::from_static(
+            "default-src 'self'; connect-src 'self'; script-src 'self' 'unsafe-inline'; \
+             style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'; \
+             base-uri 'none'",
+        ),
+    );
+    resp
 }
 
 /// `GET /api/join` — QR payloads for onboarding. Token-gated (this route is a
@@ -723,6 +745,40 @@ mod tests {
         let text = String::from_utf8_lossy(&body);
         assert!(text.contains("Adoreble Wi-Fi"), "UI shell marker missing");
         assert!(text.contains("127.0.0.1:9770"), "UI shell marker missing");
+    }
+
+    #[tokio::test]
+    async fn ui_page_sends_no_store_nosniff_and_csp() {
+        let dir = std::env::temp_dir().join("adoreble_test_ui_headers");
+        let state = test_state("test-token", dir);
+        let app = router(state);
+        let resp = app
+            .oneshot(Request::builder().uri("/ui").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let cache = resp
+            .headers()
+            .get(header::CACHE_CONTROL)
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or_default();
+        assert!(
+            cache.contains("no-store"),
+            "UI must never be cached: {cache}"
+        );
+        assert_eq!(
+            resp.headers()
+                .get(header::X_CONTENT_TYPE_OPTIONS)
+                .and_then(|v| v.to_str().ok()),
+            Some("nosniff")
+        );
+        let csp = resp
+            .headers()
+            .get("content-security-policy")
+            .and_then(|v| v.to_str().ok())
+            .unwrap_or_default();
+        assert!(csp.contains("default-src 'self'"), "CSP missing: {csp}");
+        assert!(csp.contains("frame-ancestors 'none'"), "CSP weak: {csp}");
     }
 
     #[tokio::test]
