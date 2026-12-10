@@ -21,6 +21,3 @@ adoreble-core = { path = "../adoreble-core" }
 
 [target.'cfg(windows)'.dependencies]
 adoreble-windows = { path = "../adoreble-windows" }
-
-[target.'cfg(not(windows))'.dependencies]
-adoreble-linux = { path = "../adoreble-linux" }

@@ -446,6 +446,7 @@ async fn hotspot_stop(State(state): State<AppState>) -> Response {
     }
     #[cfg(not(windows))]
     {
+        push_log(&state, "warn", "hotspot stop is Windows-only");
         (
             StatusCode::NOT_IMPLEMENTED,
             Json(json!({"ok": false, "error": "hotspot is Windows-only"})),
