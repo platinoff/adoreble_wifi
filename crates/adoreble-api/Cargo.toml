@@ -22,6 +22,12 @@ reqwest = { version = "0.13", default-features = false, features = ["json", "htt
 qrcode = "0.14"
 futures = "0.3"
 adoreble-core = { path = "../adoreble-core" }
+# Topcoat UI shell (feature `topcoat-ui`, default off). Pinned exactly: 0.x experimental.
+topcoat = { version = "=0.12.1", optional = true, features = ["tower"] }
+
+[features]
+default = []
+topcoat-ui = ["dep:topcoat"]
 
 [target.'cfg(windows)'.dependencies]
 adoreble-windows = { path = "../adoreble-windows" }

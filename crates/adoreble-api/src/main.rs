@@ -70,6 +70,13 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         "adoreble-api listening on http://{addr}/ (loopback, token: {})",
         &state.token[..8]
     );
-    axum::serve(listener, adoreble_api::router(state)).await?;
+    #[cfg(feature = "topcoat-ui")]
+    {
+        topcoat::serve(listener, adoreble_api::topcoat_ui::topcoat_router(state)).await?;
+    }
+    #[cfg(not(feature = "topcoat-ui"))]
+    {
+        axum::serve(listener, adoreble_api::router(state)).await?;
+    }
     Ok(())
 }

@@ -28,6 +28,9 @@ use axum::{
     routing::{get, post},
 };
 use serde_json::json;
+
+#[cfg(feature = "topcoat-ui")]
+pub mod topcoat_ui;
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU64, Ordering};
 
