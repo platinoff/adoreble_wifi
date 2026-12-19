@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 520" width="1280" height="520" role="img" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif">
+  <title>Adoreble Wi-Fi architecture</title>
+  <desc>UI and CLI over a loopback axum API, domain core and platform backends.</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0b0e1a"/><stop offset="100%" stop-color="#141a2e"/>
+    </linearGradient>
+    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#f74c00"/><stop offset="100%" stop-color="#dea584"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f74c00" stop-opacity="0.28"/><stop offset="100%" stop-color="#f74c00" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1280" height="520" fill="url(#sky)"/>
+  <g>
+    <circle cx="254" cy="388" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="1001" cy="149" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="616" cy="124" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="38" cy="370" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="121" cy="291" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="220" cy="454" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="990" cy="233" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="527" cy="489" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="830" cy="259" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="315" cy="423" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="252" cy="293" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="932" cy="473" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="635" cy="299" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="442" cy="143" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="365" cy="290" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="846" cy="238" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="484" cy="155" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="488" cy="481" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="245" cy="286" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="301" cy="44" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="1228" cy="391" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="969" cy="360" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="1034" cy="284" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="1234" cy="28" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="62" cy="54" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="1190" cy="28" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="579" cy="100" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="972" cy="186" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="224" cy="447" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="1024" cy="155" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="190" cy="169" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="837" cy="450" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="121" cy="104" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="115" cy="112" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="907" cy="458" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0s" repeatCount="indefinite"/></circle>
+    <circle cx="1256" cy="417" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="1138" cy="15" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="242" cy="244" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="607" cy="268" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="977" cy="132" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="400" cy="479" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="859" cy="182" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="2.6s" begin="1.3s" repeatCount="indefinite"/></circle>
+    <circle cx="621" cy="436" r="1.8" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="1113" cy="255" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="4.2s" begin="2.1s" repeatCount="indefinite"/></circle>
+    <circle cx="942" cy="485" r="1.4" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="3.4s" begin="0.7s" repeatCount="indefinite"/></circle>
+    <circle cx="1181" cy="204" r="1" fill="#e8ecf4" opacity="0.55"><animate attributeName="opacity" values="0.2;0.85;0.2" dur="5.0s" begin="0s" repeatCount="indefinite"/></circle>
+  </g>
+  <text x="64" y="66" font-size="34" font-weight="700" fill="#e8ecf4">Architecture</text>
+  <text x="64" y="96" font-size="16" fill="#8f9ab5">Nothing routable listens here: the API is loopback-only, mutations are token-gated.</text>
+  <g><rect x="64" y="150" width="250" height="84" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="189.0" y="184" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">Web UI</text>
+    <text x="189.0" y="210" text-anchor="middle" font-size="13.5" fill="#aab4cc">/ui &#183; QR onboarding &#183; SSE logs</text></g>
+  <g><rect x="64" y="268" width="250" height="84" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="189.0" y="302" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">adoreble-wifi CLI</text>
+    <text x="189.0" y="328" text-anchor="middle" font-size="13.5" fill="#aab4cc">scan &#183; status &#183; hotspot &#183; probe-hub</text></g>
+  <g><rect x="64" y="386" width="250" height="84" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="189.0" y="420" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">xtask watcher</text>
+    <text x="189.0" y="446" text-anchor="middle" font-size="13.5" fill="#aab4cc">health probe &#183; silent respawn</text></g>
+  <g><rect x="470" y="268" width="320" height="84" rx="14" fill="#10162a" stroke="#f74c00" stroke-width="1.6"/>
+    <text x="630.0" y="302" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">adoreble-api</text>
+    <text x="630.0" y="328" text-anchor="middle" font-size="13.5" fill="#aab4cc">axum &#183; 127.0.0.1:9770 &#183; /health</text></g>
+  <g><rect x="470" y="116" width="320" height="84" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="630.0" y="150" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">adoreble-core</text>
+    <text x="630.0" y="176" text-anchor="middle" font-size="13.5" fill="#aab4cc">settings stage/apply &#183; fail-open policy</text></g>
+  <g><rect x="920" y="180" width="296" height="84" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="1068.0" y="214" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">Windows backend</text>
+    <text x="1068.0" y="240" text-anchor="middle" font-size="13.5" fill="#aab4cc">WinRT tethering &#183; netsh (read)</text></g>
+  <g><rect x="920" y="300" width="296" height="84" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="1068.0" y="334" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">Linux backend</text>
+    <text x="1068.0" y="360" text-anchor="middle" font-size="13.5" fill="#aab4cc">sysfs probe &#183; AP owner-gated</text></g>
+  <g><rect x="920" y="404" width="296" height="72" rx="14" fill="#10162a" stroke="#3a4568" stroke-width="1.6"/>
+    <text x="1068.0" y="438" text-anchor="middle" font-size="19" font-weight="600" fill="#e8ecf4">GSV hub</text>
+    <text x="1068.0" y="464" text-anchor="middle" font-size="13.5" fill="#aab4cc">read-only /api/health probe</text></g>
+  <g stroke="#dea584" stroke-width="2" fill="none"><path d="M314 192 L470 292" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M470 292 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g><g stroke="#dea584" stroke-width="2" fill="none"><path d="M314 310 L470 310" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M470 310 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g><g stroke="#dea584" stroke-width="2" fill="none"><path d="M314 428 L470 330" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M470 330 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g>
+  <g stroke="#dea584" stroke-width="2" fill="none"><path d="M630 268 L630 200" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M630 200 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g>
+  <g stroke="#dea584" stroke-width="2" fill="none"><path d="M790 292 L920 224" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M920 224 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g><g stroke="#dea584" stroke-width="2" fill="none"><path d="M790 330 L920 340" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M920 340 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g>
+  <g stroke="#dea584" stroke-width="2" fill="none"><path d="M790 360 L920 432" stroke-dasharray="6 6"><animate attributeName="stroke-dashoffset" values="24;0" dur="1.6s" repeatCount="indefinite"/></path><path d="M920 432 l-10 -5 v10 z" fill="#dea584" stroke="none"/></g><text x="855" y="350" text-anchor="middle" font-size="12.5" fill="#dea584">probe</text>
+</svg>

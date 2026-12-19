@@ -102,6 +102,20 @@ pub fn load_or_create_token(data_dir: &Path) -> std::io::Result<String> {
     Ok(hex)
 }
 
+/// Constant-time token comparison (lengths are not secret; content is).
+/// Avoids leaking how many leading bytes matched via response timing.
+fn token_eq(presented: &str, expected: &str) -> bool {
+    let (a, b) = (presented.as_bytes(), expected.as_bytes());
+    if a.len() != b.len() {
+        return false;
+    }
+    let mut diff = 0u8;
+    for (x, y) in a.iter().zip(b.iter()) {
+        diff |= x ^ y;
+    }
+    diff == 0
+}
+
 /// Build the axum router.
 pub fn router(state: AppState) -> Router {
     Router::new()
@@ -133,7 +147,7 @@ async fn token_gate(
             .headers()
             .get("x-adoreble-token")
             .and_then(|v: &HeaderValue| v.to_str().ok())
-            .map(|t| t == *state.token)
+            .map(|t| token_eq(t, &state.token))
             .unwrap_or(false);
         if !ok {
             return (
@@ -492,7 +506,7 @@ async fn join_svgs(State(state): State<AppState>, req: Request) -> Response {
         .headers()
         .get("x-adoreble-token")
         .and_then(|v| v.to_str().ok())
-        .map(|t| t == *state.token)
+        .map(|t| token_eq(t, &state.token))
         .unwrap_or(false);
     if !ok {
         return (
@@ -694,6 +708,14 @@ mod tests {
             log_ring: Arc::new(Mutex::new(VecDeque::new())),
             log_seq: Arc::new(AtomicU64::new(0)),
         }
+    }
+
+    #[test]
+    fn token_eq_matches_only_exact_token() {
+        assert!(token_eq("abc123", "abc123"));
+        assert!(!token_eq("abc124", "abc123"));
+        assert!(!token_eq("abc12", "abc123"));
+        assert!(!token_eq("", "abc123"));
     }
 
     #[tokio::test]
