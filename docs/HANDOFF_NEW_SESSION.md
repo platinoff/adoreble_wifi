@@ -1,18 +1,22 @@
 # adoreble_wifi — HANDOFF_NEW_SESSION
 
-## 🔴 ПРИЙМАННЯ 2026-12-18 — Muse (Linux) → SubQ (Windows S:/rust)
+## 🔴 ПРИЙМАННЯ 2026-12-18/19 — Muse (Linux) → SubQ (Windows S:/rust)
 
 Власник скаже: **«продовжуй згідно планів»** — це і є інструкція прийняти цю гілку.
-Автор роботи нижче: **Muse у Linux** (2026-12-18), Windows-збірка НЕ перевірялась — її перевіряє **SubQ під Windows**.
+Автор роботи нижче: **Muse у Linux** (2026-12-18/19), Windows-збірка НЕ перевірялась — її перевіряє **SubQ під Windows**.
 
-- **Гілка:** `linux-port` поверх `main`; пуш у GitHub заблокований, доки власник не вибере репозиторії для GitHub App (403 Resource not accessible by integration). Коли гілка з'явиться на remote — `git fetch origin && git checkout linux-port`.
-- **Коміти Muse (від бази до HEAD, без цього handoff-коміту):**
+- **Гілка:** `linux-port` поверх `main` (`319c134`), лежить на remote у GitHub snapshot-комітами (історія банд — локально у Muse і в повідомленнях комітів); SubQ ще не мерджив. Приймання: `git fetch origin && git checkout linux-port`.
+- **Коміти Muse (від бази до HEAD):**
   - `177a260` deps unyank pin-project-lite 0.2.19
   - `981a7c6` constant-time token compare, токен не логується
   - `199d162` README/SVG/SECURITY
-- **Що зроблено:** верифікація: проєкт уже був зелений на Linux; токен-порівняння constant-time, префікс токена з логів прибрано; README без scaffold-брехні.
-- **Гейт на Linux (Muse):** 30/0 тестів, clippy 0, fmt чисто, /health smoke ok, deny повністю чисто.
-- **Ризики саме Windows-збірки:** WiFi-специфіка Windows; SSID у handoff-доках — почистити за бажанням власника.
+  - `fb665a0` docs(handoff) приймання
+  - `c39b768` deps(license): cargo-deny policy (GSV pattern), linux openssl позначено
+  - `c88de0d` gate: `cargo xtask gate` (timing, deny per-graph, PASS/FAIL summary)
+  - цей коміт (2026-12-19) deps(tls): per-target TLS split + openssl-бан у deny.toml
+- **Що зроблено:** верифікація: проєкт уже був зелений на Linux; токен-порівняння constant-time, префікс токена з логів прибрано; README без scaffold-брехні; deny.toml + `cargo xtask gate`; **TLS split як у GSV/telenetis**: у `adoreble-api`/`adoreble-cli` reqwest 0.13 на Windows — дослівно той самий набір `["json", "http2", "native-tls"]` (schannel), поза Windows — `["json", "http2", "rustls"]`; у deny.toml додано GSV-бан `openssl`/`openssl-sys`. `cargo tree`: openssl/openssl-sys нема в жодному з двох графів (windows-gnu, linux-gnu); у lockfile лишились тільки як unix-ребро native-tls, жоден перевірений граф їх не компілює.
+- **Гейт на Linux (Muse, 2026-12-19):** `cargo xtask gate` PASS за 215.2 с (перша збірка aws-lc-sys через cmake): fmt PASS, clippy PASS, test PASS (30/0), deny PASS обидва графи (`bans ok, licenses ok` ×2, з активним openssl-баном).
+- **Ризики саме Windows-збірки:** WiFi-специфіка Windows; SSID у handoff-доках — почистити за бажанням власника. TLS: windows-граф незмінний (native-tls/schannel, ті самі фічі), але Cargo.lock виріс на rustls/aws-lc/quinn-пакети для off-windows графа — Windows їх не компілює і cmake/NASM не треба; перший `cargo build` під Windows може докачати лише windows-граф.
 - **Наступні банди за планом:** за планом проєкту; loopback security ADR-001 тримати як є без власника.
 
 **Кроки приймання SubQ (MSYS2 bash, канон):**
@@ -69,7 +73,7 @@ git push origin main && git branch -d linux-port && git push origin --delete lin
 - ADO-2 (`netsh wlan connect`) навмисно не реалізований — ADO-3 обмежився хотспотом за рішенням owner.
 - **Паролі ніколи не комітимо** — `data/` у `.gitignore`; `data/adoreble.token` створюється на першому старті.
 - GSV kit: global-first [`GOBALSkit`](../../GSV/AGENTS.md); MSYS2 bash only; ніколи не kill `S:/rust/GSV/target/live/`.
-- **deny.toml (2026-12-18):** додано за зразком GSV (licenses+bans, обидва графи зелені), але без openssl-бана: linux-граф реально тягне openssl через reqwest `native-tls` в adoreble-api/adoreble-cli. Окрема банда: per-target TLS split як у telenetis (windows native-tls=schannel, off-windows rustls), після неї — GSV-бан openssl/openssl-sys.
+- **deny.toml (2026-12-18, закрито 2026-12-19):** додано за зразком GSV (licenses+bans, обидва графи зелені). Per-target TLS split зроблено (windows native-tls=schannel дослівно, off-windows rustls в adoreble-api/adoreble-cli), GSV-бан openssl/openssl-sys додано, deny обидва графи PASS з баном.
 
 - **Gate automation (2026-12-18, linux-port):** наявний `xtask verify`
   розширено до канонічного гейту однією командою `cargo xtask gate`

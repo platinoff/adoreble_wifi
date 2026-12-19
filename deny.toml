@@ -37,13 +37,17 @@ allow = [
 # reports them without failing the drain.
 multiple-versions = "warn"
 
-# NOTE (2026-12-18 audit): unlike GSV, no openssl ban here yet — the
-# linux-gnu graph currently compiles openssl/openssl-sys via reqwest
-# native-tls (crates/adoreble-api, crates/adoreble-cli declare it
-# unconditionally; windows-gnu uses schannel, linux pulls the C stack).
-# Proposed separate band: per-target TLS split like telenetis
-# (native-tls on windows, rustls off-windows), then add the GSV-style
-# openssl/openssl-sys ban as tripwire. See docs/HANDOFF_NEW_SESSION.md.
+# Kit ban list (2026-12-19, after the per-target TLS split in
+# adoreble-api/adoreble-cli): the openssl C stack must never compile into
+# adoreble_wifi on either graph. Windows uses native-tls = schannel,
+# off-Windows uses rustls; openssl-sys would pull a vendored OpenSSL
+# build (needs perl/NASM on the owner box). The [graph] targets keep
+# openssl out of both checked graphs today — the ban is the tripwire if
+# a dep ever hard-depends on it for either target.
+deny = [
+    { name = "openssl" },
+    { name = "openssl-sys" },
+]
 
 [advisories]
 # Security blocking belongs to the rustsec/OSV radar. cargo-deny keeps

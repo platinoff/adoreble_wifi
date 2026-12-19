@@ -15,9 +15,16 @@ clap = { workspace = true, features = ["derive"] }
 serde_json.workspace = true
 serde.workspace = true
 tokio = { workspace = true, features = ["rt-multi-thread", "macros"] }
-reqwest = { version = "0.13", default-features = false, features = ["json", "http2", "native-tls"] }
 qrcode = "0.14"
 adoreble-core = { path = "../adoreble-core" }
 
+# TLS per-target, same split as GSV/telenetis: reqwest 0.13 default TLS is
+# rustls+aws-lc, which needs NASM on windows-gnu → on Windows keep
+# native-tls = schannel (feature set unchanged). Off Windows, native-tls
+# would pull the OpenSSL C stack (openssl-sys, banned in deny.toml) → rustls.
 [target.'cfg(windows)'.dependencies]
 adoreble-windows = { path = "../adoreble-windows" }
+reqwest = { version = "0.13", default-features = false, features = ["json", "http2", "native-tls"] }
+
+[target.'cfg(not(windows))'.dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["json", "http2", "rustls"] }
