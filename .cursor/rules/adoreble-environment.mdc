@@ -1,0 +1,44 @@
+---
+description: adoreble_wifi environment — MSYS2/windows-gnu on the owner box, Linux override, no npm
+alwaysApply: true
+---
+
+# Environment (adoreble_wifi)
+
+Global kit rules live in the GSV hub `AGENTS.md` (sibling tree) — read it
+first; this file is product specifics only. Do not hardcode a user name,
+drive letter, absolute repo path, or a fixed rustc version in rules,
+scripts, or docs: the toolchain floats with latest stable.
+
+## Owner box (Windows)
+
+- Terminal for all `cargo` / `git`: **MSYS2 UCRT64 bash** — not PowerShell,
+  not cmd, not WSL bash.
+- Host toolchain is `stable-x86_64-pc-windows-gnu` (rustup default host);
+  `rust-toolchain.toml` stays host-agnostic (`channel = "stable"`) so CI
+  on other hosts stays green. Do **not** export `RUSTUP_TOOLCHAIN` — an
+  env override beats the repo pin.
+- Put the rustup shim dir (`~/.cargo/bin` under the Windows user profile)
+  first on `PATH`; never build that path from a shell user-name variable
+  (it can be empty in MSYS bash and PATH then falls back to a stray cargo,
+  bypassing the pin).
+- `npm` / Node: **not installed and not used** — everything is Rust
+  (`cargo`, `cargo xtask`) + MSYS2 bash. No Python product files, no Java.
+- Folder MCP only (`.cursor/mcp.json`, hub on loopback); never User-scope
+  MCP, which would leak the hub into other windows.
+
+## Linux (linux-port branch)
+
+Same repo, Linux toolchain — explicit override, nothing else changes:
+
+```bash
+export PATH="$HOME/.cargo/bin:$PATH"
+export RUSTUP_TOOLCHAIN=stable-x86_64-unknown-linux-gnu
+cargo xtask gate
+```
+
+- Windows-only code paths (WinRT tethering, `netsh`) are not exercised on
+  Linux; do not rewrite them to make Linux happy, and do not claim a
+  Windows build was verified from Linux.
+- One `cargo` process per `target/` at a time (file lock). Scratch files
+  live in the repo or under `target/` — never system temp.

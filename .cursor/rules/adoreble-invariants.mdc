@@ -1,0 +1,30 @@
+---
+description: adoreble_wifi invariants — loopback :9770, ADR-001, staged settings, token hygiene
+alwaysApply: true
+---
+
+# Invariants — do not loosen (adoreble_wifi)
+
+Canon: `AGENTS.md` + `docs/ADR-001-loopback-security.md` +
+`docs/ADR-002-settings-stage-apply.md`. **ADR-001 is owner-gated: do not
+change the loopback/token decision without the owner** (a new ADR, not a
+band edit).
+
+- **Loopback only.** The API binds `127.0.0.1:9770` and nothing else.
+  Nothing ever listens on a routable address without an explicit owner
+  gate; phones/peers reach the GSV hub, never this API.
+- **Token-gated mutation.** Mutating POSTs require `x-adoreble-token`
+  (per-host random token in `data/adoreble.token`, user-only). Compare
+  tokens **constant-time** (`token_eq` in `adoreble-api`); never log any
+  part of the token, never embed it in HTML or committed files.
+- **No live mutation without Save.** Settings are staged in memory;
+  `apply` persists + applies. Never mutate the adapter at the stage step.
+- **Fail-open.** Any SLA failure against the GSV hub ⇒ revert to the
+  last-known-good profile (`LanClient`) and log it. Never leave the host
+  offline; live STA switching (`netsh wlan connect`) stays owner-gated.
+- **No secrets in the repo.** Wi-Fi passwords are read from the OS/API at
+  runtime, live only in gitignored `data/`, and are redacted in every
+  log, probe output, and handoff.
+- TLS per target (schannel on Windows, rustls off-Windows) and the
+  `openssl` ban: see the rust-first rule — do not reintroduce the
+  OpenSSL C stack on either graph.
