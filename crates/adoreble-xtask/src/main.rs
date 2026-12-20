@@ -1,4 +1,4 @@
-//! `cargo xtask verify` — fmt + clippy + workspace test (ADO-0).
+//! `cargo xtask gate` (alias `verify`) — fmt + clippy + workspace test + deny (ADO-0).
 //! `cargo xtask autostart install|uninstall|status` — ADO-6 (GSV-watchdog pattern).
 //! `cargo xtask watch` — silent Rust watcher (replaces the old WSH/VBS launcher).
 //!
@@ -19,17 +19,135 @@ use std::os::windows::process::CommandExt;
 #[cfg(windows)]
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
-fn run(cmd: &str, args: &[&str]) {
-    let status = Command::new(cmd)
+fn cargo() -> String {
+    std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string())
+}
+
+/// Run one gate step, inheriting stdout/stderr; returns true on success.
+fn step(name: &str, args: &[&str]) -> bool {
+    println!("\n== gate: {name} (cargo {}) ==", args.join(" "));
+    let started = std::time::Instant::now();
+    let ok = match Command::new(cargo())
         .args(args)
         .stdin(Stdio::null())
         .status()
-        .unwrap_or_else(|e| panic!("spawn {cmd}: {e}"));
-    assert!(
-        status.success(),
-        "`{cmd} {}' failed with {status}",
-        args.join(" ")
+    {
+        Ok(status) => status.success(),
+        Err(err) => {
+            eprintln!("gate: {name}: cannot spawn cargo: {err}");
+            false
+        }
+    };
+    println!(
+        "== gate: {name}: {} in {:.1}s ==",
+        if ok { "PASS" } else { "FAIL" },
+        started.elapsed().as_secs_f64()
     );
+    ok
+}
+
+/// cargo-deny present? `cargo deny --version` exits 0 only when installed.
+fn deny_available() -> bool {
+    Command::new(cargo())
+        .args(["deny", "--version"])
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|status| status.success())
+        .unwrap_or(false)
+}
+
+/// Graph targets declared in deny.toml `[graph] targets = [...]`.
+/// Ecosystem canon: deny is checked per graph (`--target <triple> check
+/// licenses bans`); one combined run unifies features across targets and
+/// invents phantom errors, and advisories stay with the rustsec/OSV radar.
+fn deny_targets() -> Vec<String> {
+    let Ok(text) = std::fs::read_to_string("deny.toml") else {
+        return Vec::new();
+    };
+    let mut targets = Vec::new();
+    let mut in_targets = false;
+    for line in text.lines() {
+        let line = line.trim();
+        if line.starts_with("targets") && line.contains('[') {
+            in_targets = true;
+        }
+        if in_targets {
+            for part in line.split('"').skip(1).step_by(2) {
+                targets.push(part.to_string());
+            }
+            if line.contains(']') {
+                break;
+            }
+        }
+    }
+    targets
+}
+
+/// Deny step: per-graph `licenses bans`, or one combined run when
+/// deny.toml declares no graph targets.
+fn deny_step() -> bool {
+    let targets = deny_targets();
+    if targets.is_empty() {
+        return step("deny", &["deny", "check", "licenses", "bans"]);
+    }
+    let mut ok = true;
+    for target in &targets {
+        ok &= step(
+            "deny",
+            &["deny", "--target", target, "check", "licenses", "bans"],
+        );
+    }
+    ok
+}
+
+/// `cargo xtask gate` (alias: `verify`) — canonical gate in one command:
+/// fmt --check → clippy --workspace --all-targets -D warnings → test
+/// --workspace → deny (deny.toml + cargo-deny, else honest SKIP).
+/// Per-step timing, PASS/FAIL summary, non-zero exit on any failure.
+fn gate() -> ExitCode {
+    let total = std::time::Instant::now();
+    let mut results: Vec<(&str, bool)> = Vec::new();
+    results.push(("fmt", step("fmt", &["fmt", "--all", "--", "--check"])));
+    results.push((
+        "clippy",
+        step(
+            "clippy",
+            &[
+                "clippy",
+                "--workspace",
+                "--all-targets",
+                "--",
+                "-D",
+                "warnings",
+            ],
+        ),
+    ));
+    results.push(("test", step("test", &["test", "--workspace"])));
+    if Path::new("deny.toml").is_file() {
+        if deny_available() {
+            results.push(("deny", deny_step()));
+        } else {
+            println!("\n== gate: deny: SKIP (deny.toml present, cargo-deny not installed) ==");
+        }
+    } else {
+        println!("\n== gate: deny: SKIP (no deny.toml) ==");
+    }
+    println!("\n== gate summary (adoreble_wifi) ==");
+    for (name, ok) in &results {
+        println!("  {name}: {}", if *ok { "PASS" } else { "FAIL" });
+    }
+    let all_ok = results.iter().all(|(_, ok)| *ok);
+    println!(
+        "gate: {} in {:.1}s",
+        if all_ok { "PASS" } else { "FAIL" },
+        total.elapsed().as_secs_f64()
+    );
+    if all_ok {
+        ExitCode::SUCCESS
+    } else {
+        ExitCode::FAILURE
+    }
 }
 
 fn repo_root() -> PathBuf {
@@ -284,28 +402,12 @@ fn main() -> ExitCode {
         .nth(1)
         .unwrap_or_else(|| "verify".to_string());
     match cmd.as_str() {
-        "verify" => {
-            run("cargo", &["fmt", "--all", "--", "--check"]);
-            run(
-                "cargo",
-                &[
-                    "clippy",
-                    "--workspace",
-                    "--all-targets",
-                    "--",
-                    "-D",
-                    "warnings",
-                ],
-            );
-            run("cargo", &["test", "--workspace"]);
-            println!("verify: ok");
-            ExitCode::SUCCESS
-        }
+        "verify" | "gate" => gate(),
         "watch" => watch(),
         "autostart" => autostart(std::env::args().nth(2).as_deref().unwrap_or("status")),
         _ => {
             eprintln!(
-                "unknown xtask task: {cmd} (expected: verify | watch | autostart install|uninstall|status)"
+                "unknown xtask task: {cmd} (expected: gate | verify | watch | autostart install|uninstall|status)"
             );
             ExitCode::FAILURE
         }

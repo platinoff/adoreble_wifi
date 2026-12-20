@@ -66,10 +66,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     adoreble_api::spawn_watchdog(state.clone());
     let addr = SocketAddr::from(([127, 0, 0, 1], 9770));
     let listener = tokio::net::TcpListener::bind(addr).await?;
-    tracing::info!(
-        "adoreble-api listening on http://{addr}/ (loopback, token: {})",
-        &state.token[..8]
-    );
+    // Never log any part of the token (a prefix in logs narrows guessing
+    // and slicing panics on a short/corrupt token file).
+    tracing::info!("adoreble-api listening on http://{addr}/ (loopback, token-gated POSTs)");
     #[cfg(feature = "topcoat-ui")]
     {
         topcoat::serve(listener, adoreble_api::topcoat_ui::topcoat_router(state)).await?;

@@ -1,0 +1,34 @@
+---
+description: One band / one commit, cargo xtask gate with deny, scoped staging
+globs: "{crates/**,docs/**,.cursor/rules/**}"
+alwaysApply: false
+---
+
+# Band, gate, commit (adoreble_wifi)
+
+- One band = at most 10 related tasks in this one project, drained to
+  completion, then **exactly one commit**. Never fold several bands or
+  several projects into one commit; never push mid-drain.
+- Gate is one command, canon order, real numbers in the report:
+
+  ```bash
+  cargo xtask gate   # alias: verify
+  ```
+
+  Steps: `fmt --all -- --check` → `clippy --workspace --all-targets --
+  -D warnings` → `test --workspace` → `cargo deny --target <triple>
+  check licenses bans` per `[graph]` target in `deny.toml`
+  (windows-gnu + linux-gnu; honest SKIP only when cargo-deny is absent).
+  A red gate means no commit claiming green — fix or record the first
+  error in the handoff.
+- Stage files **by name** — never `git add -A`. Never stage `data/*`
+  (except `.gitkeep`), `.env*`, `*.pem` / `*.key`, token files, or probe
+  output containing passwords.
+- Conventional Commits: `<type>(<scope>): <subject>`; body states what
+  changed and which gate commands actually ran, with numbers.
+- Update `docs/HANDOFF_NEW_SESSION.md` **in the same commit** as the work
+  it describes: branch, commits, gate results, what remains, exact next
+  band, and which environment must rerun the gate before merging.
+- Delivery is through git (branch → push → acceptance on the owner box),
+  not patch files in chat. Verify remote access for this exact repo
+  before promising a push.

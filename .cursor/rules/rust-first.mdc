@@ -1,0 +1,25 @@
+---
+description: Rust-first workspace — edition 2024, cargo xtask automation, thin UI glue
+globs: "{crates/**,Cargo.toml,deny.toml,rust-toolchain.toml}"
+alwaysApply: false
+---
+
+# Rust-first (adoreble_wifi)
+
+- Runtime / API / CLI / tests / automation: **Rust** in `crates/`
+  (workspace: core · windows · linux · api · cli · ui · xtask),
+  edition **2024** via `[workspace.package]`. UI is thin HTML/CSS/JS glue
+  only; no Python product files, no Java, no npm/Node hub.
+- Automation is `cargo xtask …` (alias in `.cargo/config.toml` →
+  `adoreble-xtask`), never product `.sh` / `.ps1` scripts or JSON harnesses.
+  MSYS2 bash only *invokes* cargo; that is not a product script.
+- Product code: `Result` / `Option`, `?`, no `unwrap()` / `expect()`
+  outside tests. Async: `tokio`. Logs: `tracing`, always redacted
+  (see invariants rule). Search code with `rg`, not grep.
+- Allowed source formats follow the GSV canon: `.rs .md .mdc .json .js
+  .wasm`, plus registered exceptions (`.toml` config, `.html` UI glue,
+  `.svg` docs assets).
+- Per-target TLS split is canon, do not collapse it: Windows reqwest uses
+  `native-tls` (**schannel**), off-Windows uses **rustls**. The
+  `openssl` / `openssl-sys` C stack is banned in `deny.toml` on both
+  graphs — a dep that hard-depends on it is a bug, not a feature flag.

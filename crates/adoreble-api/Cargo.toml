@@ -18,7 +18,6 @@ tokio = { workspace = true, features = ["rt-multi-thread"] }
 tracing.workspace = true
 tracing-subscriber.workspace = true
 rand = "0.8"
-reqwest = { version = "0.13", default-features = false, features = ["json", "http2", "native-tls"] }
 qrcode = "0.14"
 futures = "0.3"
 adoreble-core = { path = "../adoreble-core" }
@@ -29,11 +28,17 @@ topcoat = { version = "=0.12.1", optional = true, features = ["tower"] }
 default = []
 topcoat-ui = ["dep:topcoat"]
 
+# TLS per-target, same split as GSV/telenetis: reqwest 0.13 default TLS is
+# rustls+aws-lc, which needs NASM on windows-gnu → on Windows keep
+# native-tls = schannel (feature set unchanged). Off Windows, native-tls
+# would pull the OpenSSL C stack (openssl-sys, banned in deny.toml) → rustls.
 [target.'cfg(windows)'.dependencies]
 adoreble-windows = { path = "../adoreble-windows" }
+reqwest = { version = "0.13", default-features = false, features = ["json", "http2", "native-tls"] }
 
 [target.'cfg(not(windows))'.dependencies]
 adoreble-linux = { path = "../adoreble-linux" }
+reqwest = { version = "0.13", default-features = false, features = ["json", "http2", "rustls"] }
 
 [dev-dependencies]
 axum = "0.8"

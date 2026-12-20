@@ -1,5 +1,46 @@
 # adoreble_wifi — HANDOFF_NEW_SESSION
 
+## 🔴 ПРИЙМАННЯ 2026-12-18/19 — Muse (Linux) → SubQ (Windows S:/rust)
+
+Власник скаже: **«продовжуй згідно планів»** — це і є інструкція прийняти цю гілку.
+Автор роботи нижче: **Muse у Linux** (2026-12-18/19), Windows-збірка НЕ перевірялась — її перевіряє **SubQ під Windows**.
+
+- **Гілка:** `linux-port` поверх `main` (`319c134`), лежить на remote у GitHub snapshot-комітами (історія банд — локально у Muse і в повідомленнях комітів); SubQ ще не мерджив. Приймання: `git fetch origin && git checkout linux-port`.
+- **Коміти Muse (від бази до HEAD):**
+  - `177a260` deps unyank pin-project-lite 0.2.19
+  - `981a7c6` constant-time token compare, токен не логується
+  - `199d162` README/SVG/SECURITY
+  - `fb665a0` docs(handoff) приймання
+  - `c39b768` deps(license): cargo-deny policy (GSV pattern), linux openssl позначено
+  - `c88de0d` gate: `cargo xtask gate` (timing, deny per-graph, PASS/FAIL summary)
+  - `5feec5d` deps(tls): per-target TLS split + openssl-бан у deny.toml (remote snapshot `b4cf916`)
+  - `12fadc9` docs(cursor): власні `.cursor/rules/*.mdc` проєкту (4 файли, remote snapshot `6561624`)
+  - цей коміт (2026-12-20) chore(opencode): конфіг V1→V2 — `skills` масивом, MCP під `mcp.servers`; значення і Windows-шляхи (`S:/rust/GSV/...`) дослівно без змін, тільки формат (як у LinFS/telenetis/llama-rs). Гейт Linux: `cargo xtask gate` PASS 9.6 с — fmt PASS, clippy PASS, test 30/0, deny PASS (licenses+bans, обидва графи).
+- **Cursor rules (2026-12-19):** додано мінімальний власний набір за зразком GSV `.cursor/rules`, без хардкоду імені/диска/версії rustc: `adoreble-environment.mdc` (MSYS2 UCRT64 + windows-gnu на боксі власника, без npm, Linux override `RUSTUP_TOOLCHAIN=stable-x86_64-unknown-linux-gnu`), `rust-first.mdc` (edition 2024, `cargo xtask`, TLS schannel/rustls, openssl-бан), `git-band-gate.mdc` (одна банда/один коміт, `cargo xtask gate` з deny, стейджинг поіменно), `adoreble-invariants.mdc` (loopback `127.0.0.1:9770`, ADR-001 owner-gate, staged→apply, constant-time токен, fail-open). Гейт Linux: `cargo xtask gate` PASS 2.6 с — fmt PASS, clippy PASS, test 30/0, deny licenses+bans ok обидва графи. SubQ: правила підхопляться у вікні проєкту самі; перевірити, що MSYS2-гейт під Windows так само зелений.
+- **Що зроблено:** верифікація: проєкт уже був зелений на Linux; токен-порівняння constant-time, префікс токена з логів прибрано; README без scaffold-брехні; deny.toml + `cargo xtask gate`; **TLS split як у GSV/telenetis**: у `adoreble-api`/`adoreble-cli` reqwest 0.13 на Windows — дослівно той самий набір `["json", "http2", "native-tls"]` (schannel), поза Windows — `["json", "http2", "rustls"]`; у deny.toml додано GSV-бан `openssl`/`openssl-sys`. `cargo tree`: openssl/openssl-sys нема в жодному з двох графів (windows-gnu, linux-gnu); у lockfile лишились тільки як unix-ребро native-tls, жоден перевірений граф їх не компілює.
+- **Гейт на Linux (Muse, 2026-12-19):** `cargo xtask gate` PASS за 215.2 с (перша збірка aws-lc-sys через cmake): fmt PASS, clippy PASS, test PASS (30/0), deny PASS обидва графи (`bans ok, licenses ok` ×2, з активним openssl-баном).
+- **Ризики саме Windows-збірки:** WiFi-специфіка Windows; SSID у handoff-доках — почистити за бажанням власника. TLS: windows-граф незмінний (native-tls/schannel, ті самі фічі), але Cargo.lock виріс на rustls/aws-lc/quinn-пакети для off-windows графа — Windows їх не компілює і cmake/NASM не треба; перший `cargo build` під Windows може докачати лише windows-граф.
+- **Наступні банди за планом:** за планом проєкту; loopback security ADR-001 тримати як є без власника.
+
+**Кроки приймання SubQ (MSYS2 bash, канон):**
+```bash
+export PATH="/c/Users/plati/.cargo/bin:$HOME/.cargo/bin:/ucrt64/bin:/usr/bin:$PATH"
+unset RUSTUP_TOOLCHAIN  # rust-toolchain.toml пінить stable-x86_64-pc-windows-gnu; ${USER} в MSYS порожній
+cd /s/rust/adoreble_wifi
+git fetch origin && git checkout linux-port && git status -sb
+cargo fmt --all -- --check
+cargo clippy --all-targets -- -D warnings
+cargo test
+# ratio: канонічний loc-audit проєкту/GSV --stretch-96, де він є
+git checkout main && git merge --no-ff linux-port
+git push origin main && git branch -d linux-port && git push origin --delete linux-port
+```
+
+**Критерії готовності приймання:** MSYS2-гейт зелений на Windows, merge у базову гілку, гілку `linux-port` видалено локально й на remote, цей handoff оновлено одним рядком про merge (дата, merge-коміт). Якщо гейт червоний — не мерджити, зафіксувати першу помилку тут і окремою бандою фіксити; Windows-гілки коду не переписувати заради Linux.
+**Не чіпати без власника:** RS27-5 рішення, owner-gate проєкти, секрети/`.env*`/`data/*`, `git add -A` заборонено.
+
+---
+
 ## Сталий стан (2026-11-27 — HEAD `eb471e3` clean/pushed; ADO-3 Hotspot LIVE; WSH/VBS вотчер замінено на Rust; ADO-5 phase 1 додано)
 
 | **Silent watcher 2026-11-25 (`e738362`)** | `scripts/adoreble-watch.vbs` видалено: після ребуту WSH показував діалог `Illegal assignment: 'log'` (800A01F5, рядок 5 — `Log` зарезервоване в VBScript). `adoreble-xtask watch` тепер сам пробує `127.0.0.1:9770/health`, при потребі тихо респавнить `adoreble-api.exe` (`CREATE_NO_WINDOW`) і пише в `data/adoreble-watchdog.log` (gitignored). HKCU Run `AdorebleWiFi` → `"...\xtask.exe" watch`; жодних системних вікон. `cargo xtask verify` green. |
@@ -35,3 +76,16 @@
 - ADO-2 (`netsh wlan connect`) навмисно не реалізований — ADO-3 обмежився хотспотом за рішенням owner.
 - **Паролі ніколи не комітимо** — `data/` у `.gitignore`; `data/adoreble.token` створюється на першому старті.
 - GSV kit: global-first [`GOBALSkit`](../../GSV/AGENTS.md); MSYS2 bash only; ніколи не kill `S:/rust/GSV/target/live/`.
+- **deny.toml (2026-12-18, закрито 2026-12-19):** додано за зразком GSV (licenses+bans, обидва графи зелені). Per-target TLS split зроблено (windows native-tls=schannel дослівно, off-windows rustls в adoreble-api/adoreble-cli), GSV-бан openssl/openssl-sys додано, deny обидва графи PASS з баном.
+
+- **Gate automation (2026-12-18, linux-port):** наявний `xtask verify`
+  розширено до канонічного гейту однією командою `cargo xtask gate`
+  (alias у `.cargo/config.toml` → `run -p adoreble-xtask --bin xtask --`;
+  `verify` лишається синонімом). Кроки: `fmt --all -- --check` →
+  `clippy --workspace --all-targets -- -D warnings` → `test --workspace` →
+  deny per graph (`cargo deny --target <triple> check licenses bans` по
+  кожному `[graph]` target з `deny.toml`; чесний SKIP без cargo-deny).
+  Таймінг кроків, підсумок PASS/FAIL, non-zero exit при фейлі. loc-audit у
+  проєкті нема — не вигадували. SubQ під Windows (MSYS2 bash):
+  `unset RUSTUP_TOOLCHAIN`, `cd /s/rust/adoreble_wifi`, `cargo xtask gate`.
+  Linux-перевірка 2026-12-18: gate PASS (30 тестів, deny обидва графи).
