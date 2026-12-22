@@ -21,11 +21,11 @@ rand = "0.8"
 qrcode = "0.14"
 futures = "0.3"
 adoreble-core = { path = "../adoreble-core" }
-# Topcoat UI shell (feature `topcoat-ui`, default off). Pinned exactly: 0.x experimental.
+# Topcoat UI shell (feature `topcoat-ui`, default on). Pinned exactly: 0.x experimental.
 topcoat = { version = "=0.12.1", optional = true, features = ["tower"] }
 
 [features]
-default = []
+default = ["topcoat-ui"]
 topcoat-ui = ["dep:topcoat"]
 
 # TLS per-target, same split as GSV/telenetis: reqwest 0.13 default TLS is

@@ -1,5 +1,11 @@
 # adoreble_wifi — HANDOFF_NEW_SESSION
 
+## 2026-12-22 (SubQ Windows): `topcoat-ui` flipped to default
+- `adoreble-api`: `topcoat-ui` тепер у `default` (Topcoat outer, axum API inside via `TowerRoute`); `/ui` віддає Topcoat-сторінку.
+- Security headers `/ui` (no-store, nosniff, CSP) збережено новим `UiSecurityHeaders` layer-ом (`response_headers(cx)`), бо `topcoat::serve` обходить axum-хендлер.
+- Parity-контракти в `topcoat_ui::tests`: head/body `/ui` збігаються з axum-сторінкою, headers ті самі, `/health` проходить через Topcoat до axum.
+- `cargo xtask gate` PASS 134.4s (fmt/clippy/test/deny, windows-gnu toolchain).
+
 ## Приймання `linux-port` 2026-12-20 (SubQ Windows, MSYS2): MERGED
 - `linux-port` (snapshot `4791263`: Muse 2026-12-18..20 — cursor rules, deny.toml, README/SECURITY/SVG, xtask gate, OpenCode V2) → `main` merge `0c216fe` (`--no-ff`). `linux-port` видалено локально й на remote.
 - Windows-гейт: перша спроба `cargo xtask gate` впала на лінкуванні `link.exe` (exit 101): `rust-toolchain.toml` гілки host-agnostic `channel = "stable"`, а дефолтний rustup-host цього боксу — `x86_64-pc-windows-msvc` без MSVC build tools. Файл не змінювався гілкою; локальна збірка проєкту історично на gnu. Повторено з `RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu`: **PASS 163.8s** — fmt PASS 3.8s · clippy PASS 58.9s (`--workspace --all-targets -D warnings`) · test PASS 77.9s (**31 passed / 0 failed**: api 7 + core 12 + linux 3 + ui 1 + windows 7 + xtask 1) · deny PASS обидва графи 10.4s+9.5s (`bans ok, licenses ok`).
