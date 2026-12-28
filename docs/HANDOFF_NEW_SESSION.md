@@ -1,5 +1,12 @@
 # adoreble_wifi — HANDOFF_NEW_SESSION
 
+## 2026-12-28 (Muse Linux): T8 cargo-deny 0.22.3 — advisories scope pinned
+- `deny.toml`: явно `unmaintained = "all"` + `unsound = "all"` з обґрунтуванням (0.22.0 звузив дефолт all→workspace) і піном cargo-deny 0.22.3; політику не послаблено, ignore не додано. Останній T8 з 10 доступних проєктів реєстру 16.
+- Gate друкує версію cargo-deny проти піна (warn-only), контрактний тест `deny_toml_pins_advisory_scope_all` у xtask.
+- Deny до/після (0.22.3, обидва графи): advisories ok, 0 unmaintained/unsound/vulnerability/yanked; licenses/bans ok, warnings 14 windows-gnu / 13 linux-gnu — пін нових знахідок не відкрив.
+- Gate Linux (Rust 1.101.0): `cargo xtask gate` PASS 356.3 с холодний / 3.6 с теплий — fmt/clippy/test/deny PASS, тести 34/0/0.
+- Windows/MSYS2 не перевірялось; приймання під Windows: `cargo xtask gate` у MSYS2 bash з `RUSTUP_TOOLCHAIN=stable-x86_64-pc-windows-gnu`.
+
 ## 2026-12-22 (SubQ Windows): `topcoat-ui` flipped to default
 - `adoreble-api`: `topcoat-ui` тепер у `default` (Topcoat outer, axum API inside via `TowerRoute`); `/ui` віддає Topcoat-сторінку.
 - Security headers `/ui` (no-store, nosniff, CSP) збережено новим `UiSecurityHeaders` layer-ом (`response_headers(cx)`), бо `topcoat::serve` обходить axum-хендлер.

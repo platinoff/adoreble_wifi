@@ -65,6 +65,25 @@ advisories.
   Acceptable for a loopback operator tool; revisit if the API ever grows
   untrusted input.
 
+## Update 2026-12-28 (T8, cargo-deny 0.22.3)
+
+`deny.toml` now pins `advisories.unmaintained = "all"` and
+`unsound = "all"` explicitly, because cargo-deny 0.22.0 narrowed the
+`unmaintained` default from `all` to `workspace` and added `unsound`
+defaulting to `workspace` — an empty `[advisories]` would silently stop
+reporting transitive findings. Measured per graph with cargo-deny 0.22.3
+before and after the pin: `cargo deny --target <triple> check advisories`
+is `advisories ok` (0 unmaintained, 0 unsound, 0 vulnerabilities,
+0 yanked) on both `x86_64-pc-windows-gnu` and `x86_64-unknown-linux-gnu`,
+before and after; the pin opened no new findings and no ignores were
+added. `check licenses bans` is `bans ok, licenses ok` on both graphs
+before and after (warnings only: 14 on windows-gnu — 13 duplicate-version
+plus 1 `license-not-encountered` — and 13 duplicate-version on
+linux-gnu). The gate deny step remains licenses/bans only; advisories
+stay visible for the rustsec/OSV radar, and the gate prints the installed
+cargo-deny version against the 0.22.3 pin (warns, does not fail, on
+mismatch; a missing cargo-deny is still a loud SKIP).
+
 ## Known limitations / recommendations
 
 1. **Token & settings files on Windows** rely on the `data/` directory's
