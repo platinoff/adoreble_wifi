@@ -46,15 +46,24 @@ fn step(name: &str, args: &[&str]) -> bool {
     ok
 }
 
-/// cargo-deny present? `cargo deny --version` exits 0 only when installed.
-fn deny_available() -> bool {
-    Command::new(cargo())
+/// Pinned cargo-deny version (T8): deny.toml advisories scope is written
+/// against 0.22.3 semantics; other versions still run, but the gate says
+/// so out loud instead of silently checking with different defaults.
+const CARGO_DENY_PIN: &str = "0.22.3";
+
+/// Installed cargo-deny version string (`cargo-deny 0.22.3` -> `0.22.3`).
+fn deny_version() -> Option<String> {
+    let out = Command::new(cargo())
         .args(["deny", "--version"])
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .status()
-        .map(|status| status.success())
-        .unwrap_or(false)
+        .output()
+        .ok()?;
+    if !out.status.success() {
+        return None;
+    }
+    String::from_utf8_lossy(&out.stdout)
+        .split_whitespace()
+        .last()
+        .map(str::to_string)
 }
 
 /// Graph targets declared in deny.toml `[graph] targets = [...]`.
@@ -125,7 +134,15 @@ fn gate() -> ExitCode {
     ));
     results.push(("test", step("test", &["test", "--workspace"])));
     if Path::new("deny.toml").is_file() {
-        if deny_available() {
+        if let Some(version) = deny_version() {
+            if version == CARGO_DENY_PIN {
+                println!("\ngate: cargo-deny {version} (pinned)");
+            } else {
+                println!(
+                    "\ngate: cargo-deny {version} WARNING (pin is {CARGO_DENY_PIN}; \
+                     advisories scope semantics may differ)"
+                );
+            }
             results.push(("deny", deny_step()));
         } else {
             println!("\n== gate: deny: SKIP (deny.toml present, cargo-deny not installed) ==");
@@ -417,6 +434,29 @@ fn main() -> ExitCode {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// T8 contract: cargo-deny 0.22.0 narrowed the `unmaintained` default
+    /// from `all` to `workspace` and added `unsound` defaulting to
+    /// `workspace`. deny.toml must pin both scopes explicitly so a tool
+    /// upgrade can never silently shrink advisory visibility again.
+    #[test]
+    fn deny_toml_pins_advisory_scope_all() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../deny.toml");
+        let raw = std::fs::read_to_string(&path).expect("deny.toml readable");
+        assert!(
+            raw.contains("unmaintained = \"all\""),
+            "deny.toml must pin advisories.unmaintained = \"all\" explicitly"
+        );
+        assert!(
+            raw.contains("unsound = \"all\""),
+            "deny.toml must pin advisories.unsound = \"all\" explicitly"
+        );
+        assert!(
+            raw.contains(super::CARGO_DENY_PIN),
+            "deny.toml must record the cargo-deny pin {}",
+            super::CARGO_DENY_PIN
+        );
+    }
 
     #[test]
     fn http_status_parser_accepts_only_200() {
